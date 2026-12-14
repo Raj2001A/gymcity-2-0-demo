@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Gymcity 2.0 prototype v2</title>
+<link rel="icon" href="gymcity-logo-320.png">
+<script>try{const t=localStorage.getItem('gc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* plain vars, not light-dark(): that needs iOS 17.5+/Chrome 123+, older phones lose all colours */
+:root{color-scheme:light;--red:#e3121f;--red2:#b10d17;--wa:#1fa95a;--bg:#f4f4f5;--card:#fff;--ink:#111;--mut:#5d5d66;--line:#e4e4e7;--ok:#0f7a3d;--warn:#b45309;--trk:#fbd3d6;--gray:#d4d4d8;--tagr:#fde8ea;--tagg:#e3f6ea;--tagx:#ececee;--onst:#fff;--hov:#0000000d;--rowh:#fafafa;--bub:#dcf8c6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#09090a;--card:#17171a;--ink:#f2f2f2;--mut:#9a9aa3;--line:#2a2a2f;--ok:#3ccf7a;--warn:#f2b134;--trk:#3a1216;--gray:#3a3a40;--tagr:#3a1216;--tagg:#10301f;--tagx:#2a2a2f;--onst:#111;--hov:#ffffff12;--rowh:#1c1c20;--bub:#1f3b2a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#09090a;--card:#17171a;--ink:#f2f2f2;--mut:#9a9aa3;--line:#2a2a2f;--ok:#3ccf7a;--warn:#f2b134;--trk:#3a1216;--gray:#3a3a40;--tagr:#3a1216;--tagg:#10301f;--tagx:#2a2a2f;--onst:#111;--hov:#ffffff12;--rowh:#1c1c20;--bub:#1f3b2a}
+html{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:600}
+button:disabled{cursor:not-allowed;opacity:.6}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+.note{font-size:14px;color:var(--mut);margin:4px 0 0}
+.err{color:var(--red);font-size:14px;font-weight:600;margin:0;min-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{background:#000;color:#fff;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--red)}
+.top .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{width:44px;height:44px;border-radius:10px}
+.brand h1{font-size:26px}
+.brand small{display:block;font-size:13px;color:#b8b8c0;font-family:Barlow,sans-serif}
+.seg{display:flex;background:#1d1d21;border-radius:12px;padding:4px;gap:4px;overflow-x:auto;max-width:100%}
+.seg a,.seg button{color:#ddd;background:none;text-decoration:none;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.seg [aria-current],.seg [aria-pressed=true]{background:var(--red);color:#fff}
+.as{display:flex;align-items:center;gap:8px;font-size:14px;color:#b8b8c0}
+
+/* app */
+main{padding:14px 0 96px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:24px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hd>button,.hd>a{white-space:nowrap;flex:none}
+h3.sub{font-size:20px;margin-top:16px}
+.btn{background:var(--red);color:#fff}.btn:hover{background:var(--red2)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.wa-b{background:var(--wa);color:#fff}
+.dark{background:#000;color:#fff}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--tagr);color:var(--red);white-space:nowrap}
+.tag.g{background:var(--tagg);color:var(--ok)}
+.tag.gray{background:var(--tagx);color:var(--mut)}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{flex:1;display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font-weight:400;min-height:44px;align-content:center}
+.who b{display:block;line-height:1.25;font-weight:600}
+.who span{display:block;font-size:14px;color:var(--mut)}
+button.who:hover b{color:var(--red)}
+.row select{width:auto;max-width:9.5em}
+
+.roi{background:var(--red);color:#fff;border-radius:18px;padding:20px;display:grid;gap:10px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center}
+.roi h2{font-size:clamp(40px,7vw,62px);font-weight:800;line-height:.95}
+.roi p{margin:8px 0 0;color:#ffe3e5;max-width:30em}
+.roi ul{list-style:none;margin:0;padding:0}
+.roi li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #ffffff4d}
+.roi li:first-child{border-top:0}
+.roi li b{font:700 24px "Barlow Condensed",sans-serif;white-space:nowrap}
+.roi li small{color:#ffe3e5}
+.roi li.off{opacity:.75}
+.alert{background:#000;color:#fff;border-radius:18px;padding:18px;display:grid;gap:14px;grid-template-columns:1fr auto;align-items:center;border-left:8px solid var(--red);margin-top:14px}
+.alert.fixed{border-left-color:#3ccf7a}
+.alert h2{font-size:28px}
+.alert p{margin:4px 0 0;color:#c9c9d0}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600}
+.sw button{width:64px;height:36px;min-height:36px;border-radius:99px;background:#444;position:relative;padding:0}
+.sw button::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.sw button[aria-pressed=true]{background:#1fa95a}.sw button[aria-pressed=true]::after{left:32px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);font-weight:400;display:block;width:100%}
+button.kpi:hover{border-color:var(--red)}
+.kpi b{display:block;font:800 32px/1.05 "Barlow Condensed",sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}
+.themeb{background:#1d1d21;color:#fff;border-radius:12px;white-space:nowrap}
+.brand{color:inherit;text-decoration:none}
+.signin{background:var(--red);color:#fff;text-decoration:none;min-height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;font-weight:700;white-space:nowrap}
+.login{max-width:420px;margin:24px auto 0}
+.login img{border-radius:16px;margin-bottom:10px}
+.login a{color:var(--ink)}
+.demo{display:grid;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.demo button{text-align:left}
+/* charts */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.meter{position:relative;margin:0;text-align:center}
+.meter svg{width:100%;max-width:240px;display:block;margin:0 auto}
+.meter path{fill:none;stroke-width:16;stroke-linecap:round}
+.meter .trk{stroke:var(--trk)}.meter .val{stroke:var(--red)}
+.meter .mw{position:relative}
+.meter b{position:absolute;left:0;right:0;bottom:6%;font:800 clamp(28px,4vw,36px)/1 "Barlow Condensed",sans-serif}
+.meter figcaption{font-weight:600;margin-top:2px}
+.meter figcaption span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.segbar{display:flex;gap:2px;height:44px;margin-top:12px}
+.segbar div{border-radius:4px;display:grid;place-items:center;font-weight:700;color:#fff;min-width:4px}
+.s-ok{background:var(--ok);color:var(--onst)!important}.s-warn{background:var(--warn);color:var(--onst)!important}.s-bad{background:var(--red)}
+.legend{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:15px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto}
+.cols{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:10px;border-bottom:1px solid var(--line);padding-top:22px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;outline-offset:0}
+.col i{display:block;width:72%;max-width:44px;background:var(--gray);border-radius:4px 4px 0 0}
+.col.hi i{background:var(--red)}
+.col em{position:absolute;bottom:calc(var(--h) + 4px);font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;visibility:hidden;background:var(--card);padding:0 3px;border-radius:4px;z-index:1}
+.col.hi em,.col:hover em,.col:focus em{visibility:visible}
+.col:hover i,.col:focus i{opacity:.8}
+.xl{display:flex;gap:2px;font-size:12px;color:var(--mut);margin-top:4px}.xl span{flex:1;text-align:center}
+.area{width:100%;height:110px;display:block;margin-top:12px;overflow:visible}
+.area .fillA{fill:var(--trk)}.area .ln{fill:none;stroke:var(--red);stroke-width:2;vector-effect:non-scaling-stroke}
+.area rect{fill:transparent}.area rect:hover{fill:var(--hov)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.ends b{color:var(--ink);font-size:15px}
+.hb{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.hb i{display:block;height:14px;background:var(--red);border-radius:0 4px 4px 0;min-width:2px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+details.tbl{margin-top:8px;font-size:14px}
+details.tbl summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
+details.tbl table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+details.tbl td{padding:3px 6px;border-top:1px solid var(--line)}details.tbl td+td{text-align:right}
+
+/* page headings, to-do, quick actions */
+.hello{margin:18px 0 2px;font-size:clamp(30px,5vw,44px);font-weight:800}
+h2.sh{font-size:clamp(28px,4vw,38px);margin:40px 0 0;font-weight:800}
+[id^=d-]{scroll-margin-top:84px}
+.todos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:14px}
+.todo{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.todo>b{font:800 44px/1 "Barlow Condensed",sans-serif;grid-row:span 2;min-width:1.1em;text-align:center}
+.todo strong{display:block;font-size:17px;line-height:1.3}
+.todo span{display:block;color:var(--mut);font-size:14px}
+.todo button{grid-column:2;justify-self:start}
+.todo.done{border-left-color:var(--ok)}
+.todo.done>b{color:var(--ok);font-size:34px}
+.quick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:14px}
+.qa{background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;padding:14px 16px;min-height:76px;border-radius:14px;display:grid;gap:2px;align-content:center}
+.qa:hover{border-color:var(--red)}
+.qa b{font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.qa em{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 9px;font-size:16px;margin-left:6px;vertical-align:2px}
+.qa span{color:var(--mut);font-size:14px;font-weight:400}
+
+/* members table */
+.tcard{padding:8px 16px 4px}
+.mtable{width:100%;border-collapse:collapse;font-size:15px}
+.mtable th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtable th button{background:none;color:inherit;font:inherit;padding:0;min-height:40px}
+.mtable th button:hover{color:var(--ink)}
+.mtable td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mtable tr:last-child td{border-bottom:0}
+.mtable tbody tr:hover{background:var(--rowh)}
+.mtable small{display:block;color:var(--mut);font-size:13px}
+.mtable .mcell{display:flex;align-items:center;gap:10px}
+.mtable .c-a{text-align:right;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--red)}.st.off{color:var(--mut)}
+.duec{color:var(--red)}.warnc{color:var(--warn)!important;font-weight:600}
+.chips b{font-weight:700;opacity:.7;margin-left:2px}
+.chips button{flex:none}
+@media (max-width:759px){
+  .mtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .mtable,.mtable tbody{display:block}
+  .mtable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mtable tr:last-child{border-bottom:0}
+  .mtable td{display:block;padding:0;border:0}
+  .mtable .c-m{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  .mtable .c-a{grid-column:1/-1;text-align:left}
+  .mtable .c-a button{width:100%}
+  .mtable td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}
+}
+
+/* members */
+.tools{display:grid;gap:10px;margin-bottom:12px}
+.search{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{background:var(--card);border:1px solid var(--line);color:var(--ink);white-space:nowrap;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.selrow{display:flex;gap:10px}
+.selrow select{flex:1}
+select,input:not([type=file]){min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin:14px 0}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.inline{display:flex;gap:8px;margin-top:10px}
+.inline input,.inline select{flex:1}
+
+/* forms */
+form.f{display:grid;gap:12px;margin-top:12px}
+form.f label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.sum .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
+.sum .due{color:var(--red);font-weight:700}
+.banner{background:var(--tagr);border-radius:12px;padding:8px 8px 8px 12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+.photo{display:flex;align-items:center;gap:12px}
+.photo .av{width:56px;height:56px;font-size:22px}
+form.f .ghostlbl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+form.f .ghostlbl:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px;margin:0}
+legend{font-weight:600;padding:0 4px}
+.ci{display:flex;gap:8px;margin-top:10px}
+.ci input{flex:1}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.modal>.card{max-width:540px;width:100%;max-height:92vh;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom);overflow:auto;border-radius:20px 20px 0 0}
+@media (min-width:700px){.modal{align-items:center;padding:16px}.modal>.card{border-radius:20px}}
+.bubble{background:var(--bub);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-line;font-size:15px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;border-left:5px solid #1fa95a;display:none;z-index:10;max-width:92vw}
+.toast.on{display:block}
+body.site .toast{bottom:84px}
+
+/* website */
+body.site main{padding-block:0}
+body.site main>.note{display:none}
+.sitenav{display:flex;gap:2px}
+.sitenav button{background:none;color:#ccc;font-size:15px;padding:0 10px}
+.sitenav button:hover{color:#fff}
+@media (max-width:959px){.sitenav{display:none!important}}
+[id^=s-],#enquire{scroll-margin-top:84px}
+.bleed{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 554px))}
+.hero{position:relative;color:#fff;min-height:min(88vh,780px);min-height:min(88svh,780px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:56px;overflow:hidden;isolation:isolate;background:#000}
+.hero>img,.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000 0%,#000c 38%,#0005 75%,#0002),linear-gradient(0deg,#000 0%,#0000 40%)}
+@media (max-width:699px){.hero::before{background:linear-gradient(0deg,#000 0%,#000d 60%,#0007 100%)}}
+.hero .tx{max-width:760px;display:grid;gap:18px;padding-bottom:40px}
+.hero .where{font-weight:600;color:#ffc9cd;margin:0;font-size:17px}
+.hero h2{font-size:clamp(60px,10.5vw,124px);font-weight:800;line-height:.86;letter-spacing:-1px}
+.hero .lede{font-size:clamp(17px,2vw,20px);color:#d6d6dc;margin:0;max-width:34em}
+.livechip{display:inline-flex;align-items:center;gap:10px;background:#ffffff14;border:1px solid #ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:99px;padding:8px 16px 8px 12px;font-weight:600;width:fit-content}
+.livechip i{width:10px;height:10px;border-radius:50%;background:#3ccf7a;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3ccf7a99}70%,100%{box-shadow:0 0 0 10px #3ccf7a00}}
+.facts4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));border-top:1px solid #ffffff30}
+.facts4 div{padding:18px 16px 24px 0}
+.facts4 b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.facts4 span{color:#b8b8c0;font-size:15px}
+.offerband{background:var(--red);color:#fff;padding-block:18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.offerband b{display:block;font:800 clamp(26px,3.4vw,34px)/1.05 "Barlow Condensed",sans-serif}
+.offerband span{color:#ffe3e5}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta a,.cta button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px}
+.cta .wa{background:var(--wa);color:#fff}
+.sec{margin-top:80px}
+h2.big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:.92;margin-bottom:12px}
+.lede2{color:var(--mut);max-width:36em;margin:0 0 24px;font-size:17px}
+.goals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.goal{position:relative;border-radius:18px;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff;isolation:isolate;background:#000}
+.goal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.goal::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000 0%,#000b 40%,#0000 72%)}
+.goal h3{font-size:36px;font-weight:800}
+.goal p{margin:6px 0 16px;color:#d6d6dc}
+.goal button{background:#fff;color:#000;width:fit-content}
+.band{position:relative;color:#fff;padding-block:84px;margin-top:80px;isolation:isolate;overflow:hidden;background:#000}
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000 0%,#000d 45%,#0009)}
+.band .note{color:#b8b8c0}
+.proof{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:26px}
+.proof div{background:#ffffff10;border:1px solid #ffffff26;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:22px 20px;border-bottom:4px solid var(--red)}
+.proof b{display:block;font:800 clamp(54px,7vw,80px)/1 "Barlow Condensed",sans-serif}
+.proof span{display:block;color:#d0d0d6;margin-top:8px}
+.split{display:grid;gap:28px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center}
+.split>img{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;display:block}
+.ticks{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:12px}
+.ticks li{padding-left:32px;position:relative;font-size:17px;font-weight:500}
+.ticks li::before{content:"";position:absolute;left:2px;top:.3em;width:16px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.steps{display:grid;gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 70px;counter-increment:s;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:16px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font:800 22px "Barlow Condensed",sans-serif}
+.steps h3{font-size:24px}
+.steps p{margin:4px 0 0;color:var(--mut)}
+.plans{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:2px}
+.plan.best{border:2px solid var(--red);box-shadow:0 18px 40px -20px var(--red)}
+.plan h3{font-size:28px}
+.plan b{display:block;font:800 46px/1 "Barlow Condensed",sans-serif;margin:10px 0 4px}
+.plan s{font-size:22px;color:var(--mut);font-weight:600}
+.plan button{margin-top:14px}
+.gallery{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);grid-auto-rows:210px;grid-auto-flow:dense}
+.gallery img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.gallery .t{grid-row:span 2}.gallery .w{grid-column:span 2}
+@media (max-width:699px){.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:140px}.gallery img:last-child{grid-column:span 2}}
+.fac{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.fac div{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px}
+.faq{display:grid;gap:8px;max-width:840px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 16px;color:var(--mut)}
+.visit{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.map{border:0;width:100%;height:250px;border-radius:14px;margin-top:12px;display:block;background:var(--bg)}
+.times .row{justify-content:space-between}
+.footer{margin-top:80px;background:#000;color:#bbb;padding-block:40px}
+.footer .cols3{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.footer img{width:64px;height:64px;border-radius:12px}
+.footer b{color:#fff;font:700 22px "Barlow Condensed",sans-serif}
+.footer p{margin:8px 0 0}
+.footer a{color:#fff}
+.footer small{display:block;margin-top:28px;color:#77777f;font-size:13px}
+@media (max-width:699px){.footer{padding-bottom:96px}}
+.mbar{display:none}
+@media (max-width:699px){
+  body.site .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#000;z-index:6;border-top:3px solid var(--red)}
+  .mbar a,.mbar button{flex:1}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#website"><img src="gymcity-logo-320.png" alt="Gymcity logo"><div><h1>Gymcity 2.0</h1><small>Manimandapam, Thanjavur</small></div></a>
+  <nav class="sitenav" id="siteNav" aria-label="Website sections"><button data-act="to" data-to="s-goals">Goals</button><button data-act="to" data-to="s-plans">Plans</button><button data-act="to" data-to="s-gallery">Gallery</button><button data-act="to" data-to="s-faq">FAQ</button><button data-act="to" data-to="s-visit">Visit</button></nav>
+  <nav class="seg" id="appNav" aria-label="App pages" hidden><a href="#dash" data-owner>Dashboard</a><a href="#desk">Front desk</a><a href="#members">Members</a><a href="#website">Website</a></nav>
+  <span class="as" id="who" hidden></span>
+  <a class="signin" id="signin" href="#login">Staff sign in</a>
+  <button class="themeb" id="signout" data-act="signout" hidden>Sign out</button>
+  <button class="themeb" id="themeB" data-act="theme"></button>
+</div></header>
+
+<main class="wrap">
+<p class="note">Prototype v2 with sample data. Names, numbers and amounts are made up. Nothing is sent to WhatsApp.</p>
+
+<section class="view" id="v-login">
+  <div class="card login">
+    <img src="gymcity-logo-320.png" alt="" width="72" height="72">
+    <h2>Staff sign in</h2>
+    <p class="note">For the gym owner and front desk. Members don't need an account.</p>
+    <form class="f" id="loginF" novalidate>
+      <label>Username<input id="uName" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Password<input id="uPass" type="password" autocomplete="current-password"></label>
+      <p class="err" id="uErr" role="alert"></p>
+      <button class="btn">Sign in</button>
+    </form>
+    <div class="demo"><p class="note">Demo logins for this prototype. Tap one to fill it in.</p>
+      <button class="ghost" data-act="fill" data-u="owner" data-p="owner@123">Owner: owner / owner@123</button>
+      <button class="ghost" data-act="fill" data-u="kumar" data-p="desk@123">Front desk: kumar / desk@123</button>
+    </div>
+    <p><a href="#website">Back to the website</a></p>
+  </div>
+</section>
+
+<section class="view" id="v-dash"></section>
+
+<section class="view" id="v-desk">
+  <h2 class="hello">Front desk</h2>
+  <p class="note">What do you need to do?</p>
+  <div class="quick">
+    <button class="qa" data-act="qAdd"><b>Add member</b><span>New joining, with payment</span></button>
+    <button class="qa" data-act="qCheck"><b>Check someone in</b><span>When the device is down</span></button>
+    <button class="qa" data-act="filter" data-k="e7"><b>Renewals due<em id="qDue"></em></b><span>Remind or renew this week</span></button>
+    <button class="qa" data-act="filter" data-k="dues"><b>Collect dues<em id="qDues"></em></b><span>Members who owe money</span></button>
+  </div>
+  <div class="grid">
+    <div class="card"><h2 id="fTitle">Add member</h2>
+      <div id="fRen"></div>
+      <form class="f" id="addF" novalidate>
+        <div class="photo"><span class="av" id="fAv" aria-hidden="true">+</span><label class="ghostlbl">Take photo<input type="file" id="fPhoto" accept="image/*" capture="user" class="sr"></label></div>
+        <label>Name<input id="fName" autocomplete="off"></label>
+        <label>Phone<input id="fPhone" inputmode="tel" placeholder="10-digit mobile"></label>
+        <div class="two"><label>Plan<select id="fPlan"></select></label><label>Offer<select id="fOffer"></select></label></div>
+        <div class="two"><label>Discount ₹<input id="fDisc" type="number" min="0" inputmode="numeric" placeholder="0"></label><label>Paid now ₹<input id="fPaid" type="number" min="0" inputmode="numeric" placeholder="Full amount"></label></div>
+        <label id="fReasonL" hidden>Reason for discount<input id="fReason" placeholder="For example: regular for 2 years"></label>
+        <div class="two"><label>Paid by<select id="fPay"><option>UPI</option><option>Cash</option><option>Card</option></select></label><label>Referred by<input id="fRef" list="mnames" placeholder="Optional"></label></div>
+        <div class="sum" id="fSum" aria-live="polite"></div>
+        <p class="err" id="fErr" role="alert"></p>
+        <button class="btn" id="fBtn">Save and take payment</button>
+      </form>
+    </div>
+    <div class="card"><h2>Mark check-in</h2><p class="note">For when the device is down, or until it's connected.</p>
+      <div class="ci"><input id="ciQ" list="mnames" placeholder="Member name or phone" aria-label="Member name or phone"><button class="btn" data-act="ci">Check in</button></div>
+      <p class="err" id="ciErr" role="alert"></p>
+      <h3 class="sub">Live check-ins</h3><div id="live"></div>
+    </div>
+    <div class="card"><h2>Remove from the device</h2><p class="note" id="rmNote"></p><div id="rm"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-members"></section>
+
+<section class="view" id="v-website">
+  <div class="hero bleed">
+    <img src="stock/hero-gym.jpg" alt="" fetchpriority="high">
+    <div class="tx">
+      <span class="livechip"><i aria-hidden="true"></i><span id="liveTxt"></span></span>
+      <p class="where">Gym in Manimandapam, Thanjavur. For men and women.</p>
+      <h2>The body you want is two floors up.</h2>
+      <p class="lede">Trainers on the floor from 5 am, fingerprint entry, and plans that fit students and working people. Your first session is free.</p>
+      <div class="cta"><button class="btn" data-act="enquire">Book a free trial</button><a class="wa" href="https://wa.me/919750537373">WhatsApp us</a></div>
+    </div>
+    <div class="facts4">
+      <div><b>5 am to 10 pm</b><span>Monday to Saturday</span></div>
+      <div><b>Fingerprint entry</b><span>No cards, no queue at the door</span></div>
+      <div><b>Ladies timings</b><span>Separate slots on request</span></div>
+      <div><b>First session free</b><span>Walk in or book below</span></div>
+    </div>
+  </div>
+  <div class="offerband bleed" id="offerbar" hidden></div>
+
+  <div class="sec" id="s-goals"><h2 class="big">Pick your goal</h2>
+    <p class="lede2">Tell your trainer what you want. They build the plan around it and check your progress every week.</p>
+    <div class="goals">
+      <div class="goal"><img src="stock/cardio.jpg" alt="" loading="lazy"><h3>Weight loss</h3><p>Cardio, circuits and a food plan you can actually follow at home.</p><button data-act="goal" data-g="Weight loss">Start with a free trial</button></div>
+      <div class="goal"><img src="stock/man-pose.jpg" alt="" loading="lazy"><h3>Muscle gain</h3><p>Progressive strength plans, with your form checked by a trainer.</p><button data-act="goal" data-g="Muscle gain">Start with a free trial</button></div>
+      <div class="goal"><img src="stock/battle-ropes.jpg" alt="" loading="lazy"><h3>Strength and stamina</h3><p>Functional training that makes stairs, sport and long days easier.</p><button data-act="goal" data-g="Strength and stamina">Start with a free trial</button></div>
+      <div class="goal"><img src="stock/kettlebell.jpg" alt="" loading="lazy"><h3>General fitness</h3><p>Move better, sleep better, feel sharper at work and at home.</p><button data-act="goal" data-g="General fitness">Start with a free trial</button></div>
+    </div>
+  </div>
+
+  <div class="band bleed" id="s-proof"><img src="stock/barbell.jpg" alt="" loading="lazy">
+    <h2 class="big">Members who stayed with it</h2>
+    <p class="note">Sample stories. Real ones go here with each member's permission.</p>
+    <div class="proof">
+      <div><b>−14 kg</b><span>in 5 months with the morning batch. Karthik, 28, bank clerk.</span></div>
+      <div><b>+6 kg</b><span>of muscle in 8 months on a strength plan. Vignesh, 22, college student.</span></div>
+      <div><b>1st pull-up</b><span>after 10 weeks, at 41. Saranya, school teacher.</span></div>
+    </div>
+  </div>
+
+  <div class="sec split" id="s-ladies"><img src="stock/woman-weights.jpg" alt="A woman doing a barbell squat" loading="lazy">
+    <div><h2 class="big">Strong is for women too</h2>
+      <p class="lede2">Start at your own pace, with a trainer who explains every move.</p>
+      <ul class="ticks"><li>Separate timings on request</li><li>Trainer guidance from your first session</li><li>Plans for weight loss, toning and strength</li><li>Fingerprint entry, so only members get in</li></ul>
+      <div class="cta"><button class="btn" data-act="goal" data-g="Ladies fitness">Book a free trial</button></div>
+    </div>
+  </div>
+
+  <div class="sec split" id="s-week">
+    <div><h2 class="big">Your first week</h2>
+      <ol class="steps">
+        <li><h3>Free trial session</h3><p>Come any time we're open. A trainer walks you through the floor and the machines.</p></li>
+        <li><h3>Body check and a goal</h3><p>Weight, measurements and a target you agree on with your trainer.</p></li>
+        <li><h3>Scan in, every day</h3><p>Your fingerprint is your entry. If you stop coming, we notice, and we call.</p></li>
+      </ol>
+    </div>
+    <img src="stock/trainer.jpg" alt="A trainer going through a workout plan with a member" loading="lazy">
+  </div>
+
+  <div class="sec" id="s-plans"><h2 class="big">Membership plans</h2>
+    <p class="lede2">Every plan includes trainer guidance on the floor, all equipment and fingerprint entry.</p>
+    <div class="plans" id="plans"></div>
+  </div>
+
+  <div class="sec" id="s-gallery"><h2 class="big">Inside the gym</h2>
+    <p class="lede2">Stock photos for now. Real photos of Gymcity go here.</p>
+    <div class="gallery">
+      <img class="w" src="stock/hero-gym.jpg" alt="Rows of cardio and strength machines" loading="lazy">
+      <img class="t" src="stock/dumbbells.jpg" alt="A rack of dumbbells" loading="lazy">
+      <img src="stock/cardio.jpg" alt="Treadmills by the windows" loading="lazy">
+      <img src="stock/battle-ropes.jpg" alt="Two members training with battle ropes" loading="lazy">
+      <img class="w" src="stock/barbell.jpg" alt="A member resting between barbell sets" loading="lazy">
+      <img src="stock/kettlebell.jpg" alt="A kettlebell and barbell on the floor" loading="lazy">
+    </div>
+    <div class="fac" id="fac"></div>
+  </div>
+
+  <div class="sec" id="s-faq"><h2 class="big">Questions people ask</h2>
+    <div class="faq">
+      <details><summary>Can I try before I join?</summary><p>Yes. Your first session is free. Book below or message us on WhatsApp, then walk in any time we're open.</p></details>
+      <details><summary>What are the timings?</summary><p>Monday to Saturday, 5:00 am to 10:00 pm. Sunday, 6:00 am to 12:00 pm.</p></details>
+      <details><summary>Are there separate timings for women?</summary><p>Yes, on request. Ask at the front desk or on WhatsApp and we'll set a slot that suits you.</p></details>
+      <details><summary>How do I pay?</summary><p>UPI, cash or card at the front desk. You get a receipt on WhatsApp.</p></details>
+      <details><summary>What if I miss a few days?</summary><p>Your fingerprint check-ins tell us. If you go quiet, a trainer calls to help you get back on track.</p></details>
+    </div>
+  </div>
+
+  <div class="sec visit" id="s-visit">
+    <div class="card times"><h2>Visit us</h2><div id="times"></div>
+      <p class="note">2nd floor, near PLA Arcade, Pudukkottai Main Road, Manimandapam, Thanjavur 613007</p>
+      <iframe class="map" title="Map to Gymcity 2.0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Gymcity%202.0%2C%20Pudukkottai%20Main%20Road%2C%20Manimandapam%2C%20Thanjavur%20613007&z=16&output=embed"></iframe>
+    </div>
+    <div class="card" id="enquire"><h2>Book your free trial</h2>
+      <form class="f" id="leadF" novalidate>
+        <label>Name<input id="lName" autocomplete="name"></label>
+        <label>Phone<input id="lPh" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+        <div class="two"><label>Goal<select id="lGoal"><option>Weight loss</option><option>Muscle gain</option><option>Strength and stamina</option><option>Ladies fitness</option><option>General fitness</option></select></label><label>Best time<select id="lTime"><option>Morning</option><option>Evening</option></select></label></div>
+        <button class="btn">Book free trial</button>
+        <p class="note" id="leadMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer bleed">
+    <div class="cols3">
+      <div><img src="gymcity-logo-320.png" alt="Gymcity logo"><p>Gymcity 2.0, Manimandapam, Thanjavur.</p></div>
+      <div><b>Visit</b><p>2nd floor, near PLA Arcade,<br>Pudukkottai Main Road, Manimandapam,<br>Thanjavur 613007</p></div>
+      <div><b>Contact</b><p><a href="tel:+919750537373">+91 97505 37373</a><br><a href="mailto:gymcity2017@gmail.com">gymcity2017@gmail.com</a><br><a href="https://www.instagram.com/gymcity_thanjavur/">Instagram</a> and <a href="https://facebook.com/gymcity2.0">Facebook</a></p></div>
+    </div>
+    <small>Prototype. Stock photos from Unsplash and Pexels by Salman Sidheek, Anastase Maragos, Samuel Girven, Aalo Lens, Vitaly Gariev, Land O'Lakes Inc. and Arturo EG. Prices, timings, facilities and stories are placeholders until Gymcity confirms them.</small>
+  </footer>
+  <div class="mbar cta"><a class="wa" href="https://wa.me/919750537373">WhatsApp</a><button class="btn" data-act="enquire">Free trial</button></div>
+</section>
+</main>
+
+<datalist id="mnames"></datalist>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Details"><div class="card" id="mBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const rupee=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const T0=new Date();T0.setHours(0,0,0,0);
+const D=n=>new Date(T0.getTime()+n*864e5);
+const days=d=>Math.round((d-T0)/864e5);
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const fmtY=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const ago=n=>n<=0?'today':n==1?'yesterday':n+' days ago';
+const addMonths=(d,m,extra=0)=>{const e=new Date(d);e.setMonth(e.getMonth()+m);e.setDate(e.getDate()+extra);return e};
+const clock=d=>d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const MONTH=T0.toLocaleDateString('en-IN',{month:'long'});
+const NAMES={owner:'Owner',staff:'Kumar (front desk)'};
+const phone10=s=>s.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
+const fmtPh=p=>p.replace(/(\d{5})(\d{5})/,'$1 $2');
+
+let role=null,cur='website',autoBlock=false,checkins=87,sessionPay=0,duesBase=3500,duesSession=0,rcpt=0,renewId=null,pendingPhoto=null;
+
+const plans=[{id:'m',name:'Monthly',price:1000,months:1},{id:'q',name:'Quarterly',price:2700,months:3},{id:'h',name:'Half-yearly',price:5000,months:6},{id:'y',name:'Yearly',price:9000,months:12}];
+const P=id=>plans.find(p=>p.id==id);
+let offers=[
+  {id:'ny',name:'New Year 2027',from:D(-4),to:D(22),prices:{q:2400,h:4500,y:7999},bonus:{y:30}},
+  {id:'pg',name:'Pongal 2027',from:D(28),to:D(40),prices:{m:900,q:2500},bonus:{}},
+  {id:'dv',name:'Diwali 2026',from:D(-50),to:D(-35),prices:{q:2500,h:4600},bonus:{h:15}},
+];
+const O=id=>offers.find(o=>o.id==id);
+const oState=o=>T0<o.from?'Scheduled':T0>o.to?'Ended':'Running';
+const running=()=>offers.filter(o=>oState(o)=='Running');
+const covers=(o,pid)=>o.prices[pid]!=null||o.bonus[pid]>0;
+const offerLine=o=>plans.filter(p=>covers(o,p.id)).map(p=>p.name+' '+[o.prices[p.id]!=null?rupee(o.prices[p.id]):'',o.bonus[p.id]?`+${o.bonus[p.id]} days free`:''].filter(Boolean).join(' ')).join(', ');
+
+let seq=1040;
+function mk(name,phone,pid,end,lv,o={}){
+  const p=P(pid),off=o.offer?O(o.offer):null,price=off?.prices[pid]??p.price,disc=o.disc||0,total=price-disc,e=D(end);
+  return {id:++seq,name,phone,plan:pid,end:e,start:addMonths(e,-p.months,-(off?.bonus[pid]||0)),lastVisit:lv,offer:o.offer||null,list:p.price,total,disc,reason:o.reason||'',by:o.by||NAMES.staff,paid:total-(o.due||0),device:end<-30||o.arch?'removed':'on',archived:!!o.arch,ref:o.ref||'',reminded:false,winSent:false,rr:!!o.rr,renewed:!!o.rr,called:false,photo:null};
+}
+let members=[
+  mk('Karthik Raman','98421 30117','m',-3,4), mk('Saranya Devi','94433 81256','q',-6,7), mk('Vignesh Kumar','97877 04412','m',-9,9),
+  mk('Arun Prakash','90039 52871','m',-12,12), mk('Divya Bharathi','95002 66730','h',-15,16), mk('Muthu Selvan','98940 17325','m',-21,22),
+  mk('Prakash Raj','99524 70618','q',-34,36), mk('Lavanya M','96558 21094','m',-48,50), mk('Suresh Kannan','98653 39027','h',-61,63), mk('Bhuvana S','94877 15530','m',-77,80),
+  mk('Hari Haran','98428 66014','m',1,1), mk('Priya Lakshmi','97507 23381','q',2,0), mk('Senthil Nathan','90804 41956','m',4,2), mk('Keerthana S','95855 07742','y',6,1),
+  mk('Manikandan P','98407 93120','m',12,3), mk('Revathi K','97154 38846','q',48,2,{offer:'dv'}),
+  mk('Ramesh Babu','98945 60271','h',40,12), mk('Nandhini R','93603 18849','q',70,15), mk('Gokul Krishnan','99942 05573','y',100,19),
+  mk('Ajith Kumar','98432 72290','h',150,1,{ref:'Gokul Krishnan'}), mk('Sathya Priya','95976 44108','y',200,0), mk('Balaji V','98949 13367','y',300,2),
+  mk('Kavin Raj','90471 82635','m',20,0,{rr:true}), mk('Deepa Ramesh','98431 57702','q',55,3,{due:800}),
+  mk('Surya Prakash','97895 26614','h',140,1,{offer:'dv',due:1500}), mk('Anitha J','94420 90183','q',35,4,{disc:200,reason:'Regular for 2 years'}),
+  mk('Vijay Anand','98946 37751','q',86,2,{offer:'ny',rr:true}), mk('Mohan Raj','99440 61128','y',391,0,{offer:'ny',ref:'Balaji V',rr:true}),
+  mk('Selvi T','96299 84417','m',-40,42,{arch:true}),
+];
+const byId=id=>members.find(m=>m.id==id), byName=n=>members.find(m=>m.name==n);
+
+const STAGES=['New','Called','Trial booked','Joined','Lost'];
+let leads=[
+  {id:1,name:'Ajay',goal:'Muscle gain',time:'Evening',when:'2 hours ago',stage:'New',value:0},
+  {id:2,name:'Meena',goal:'Weight loss',time:'Morning',when:'Yesterday',stage:'Called',value:0},
+  {id:3,name:'Rahul S',goal:'General fitness',time:'Morning',when:'2 days ago',stage:'Trial booked',value:0},
+  {id:4,name:'Kaviya',goal:'Weight loss',time:'Evening',when:'5 days ago',stage:'Joined',value:2700},
+  {id:5,name:'Dinesh',goal:'Muscle gain',time:'Evening',when:'1 week ago',stage:'Lost',value:0},
+];
+let logs=[
+  {at:'Today 9:15 am',who:NAMES.staff,text:'Recorded ₹1,000 by UPI from Deepa Ramesh',mid:byName('Deepa Ramesh').id},
+  {at:'Yesterday 7:40 pm',who:NAMES.staff,text:'Gave ₹200 off to Anitha J. Reason: Regular for 2 years',mid:byName('Anitha J').id},
+  {at:'Yesterday 6:05 pm',who:NAMES.staff,text:'Renewed Vijay Anand: Quarterly, New Year 2027, ₹2,400',mid:byName('Vijay Anand').id},
+  {at:'3 days ago',who:'Owner',text:'Archived Selvi T. Reason: Moved to Chennai',mid:byName('Selvi T').id},
+  {at:'4 days ago',who:'Owner',text:'Created offer New Year 2027'},
+];
+const log=(text,mid)=>logs.unshift({at:'Today '+clock(new Date()),who:NAMES[role],text,mid});
+
+const hours=[['5a',14],['6a',31],['7a',22],['8a',9],['10a',4],['12p',3],['4p',8],['5p',19],['6p',34],['7p',27],['8p',12]];
+const revVals=[231000,248500,239000,262000,271500,284500];
+let live=[];
+['Senthil Nathan','Keerthana S','Hari Haran','Gokul Krishnan'].forEach((n,i)=>live.push({mid:byName(n).id,t:new Date(Date.now()-(i+1)*7*60000),src:'device'}));
+live.unshift({mid:byName('Karthik Raman').id,t:new Date(),src:'device'});
+
+const st=m=>m.archived?'Archived':days(m.end)<0?'Expired':'Active';
+const left=m=>days(m.end);
+const bal=m=>m.total-m.paid;
+const quiet=m=>st(m)=='Active'&&m.lastVisit>=10;
+const DEVICE={on:'On the device',blocked:'Blocked by auto-block',removed:'Removed from the device',pending:'Waiting for finger scan'};
+const FILTERS=[
+  ['all','All',m=>!m.archived],['active','Active',m=>st(m)=='Active'],['e7','Ending in 7 days',m=>st(m)=='Active'&&left(m)<=7],
+  ['e30','Ending in 30 days',m=>st(m)=='Active'&&left(m)<=30],['expired','Expired',m=>st(m)=='Expired'],
+  ['dues','Dues',m=>!m.archived&&bal(m)>0],['quiet','Going quiet',quiet],['arch','Archived',m=>m.archived]];
+let mf={f:'all',q:'',plan:'',offer:''};
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)};
+const av=m=>m.photo?`<span class="av"><img src="${esc(m.photo)}" alt=""></span>`:`<span class="av" aria-hidden="true">${esc(ini(m.name))}</span>`;
+const person=(m,sub,right='')=>`<div class="row">${av(m)}<button class="who" data-act="open" data-id="${m.id}"><b>${esc(m.name)}</b><span>${esc(sub)}</span></button>${right}</div>`;
+const line=(title,sub,right='')=>`<div class="row"><div class="who"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${right}</div>`;
+const empty=t=>`<p class="note">${t}</p>`;
+
+/* ---------- charts ---------- */
+const TARGET=300000; // sample monthly target the owner would set
+const last14=[71,78,82,69,74,90,58,76,81,79,73,88,62];
+const FBASE=[19,14,9,5]; // sample enquiries earlier this month, before the five listed
+const tbl=rows=>`<details class="tbl"><summary>Show as table</summary><table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></details>`;
+function semi(frac,big,label,sub){
+  const f=Math.max(0,Math.min(1,frac)),a=Math.PI*(1-f),x=(100+80*Math.cos(a)).toFixed(1),y=(95-80*Math.sin(a)).toFixed(1);
+  return `<figure class="meter"><div class="mw"><svg viewBox="0 0 200 104" aria-hidden="true"><path class="trk" d="M20 95 A80 80 0 0 1 180 95"/>${f>.005?`<path class="val" d="M20 95 A80 80 0 0 1 ${x} ${y}"/>`:''}</svg><b>${big}</b></div><figcaption>${label}<span>${sub}</span></figcaption></figure>`;
+}
+function cols(data,fv,hi){
+  const mx=Math.max(...data.map(d=>d[1]))||1;
+  return `<div class="cols">${data.map(([k,v],i)=>{const h=(v/mx*100).toFixed(1)+'%';return `<div class="col${i==hi?' hi':''}" style="--h:${h}" tabindex="0" aria-label="${esc(k)}: ${esc(fv(v))}"><em>${fv(v)}</em><i style="height:${h}"></i></div>`}).join('')}</div><div class="xl">${data.map(d=>`<span>${esc(d[0])}</span>`).join('')}</div>${tbl(data.map(([k,v])=>[k,fv(v)]))}`;
+}
+function area(vals,labs){
+  const w=300,h=100,n=vals.length,step=w/(n-1),mx=Math.max(...vals)*1.15,X=i=>i*step,Y=v=>h-v/mx*h;
+  const pts=vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  return `<svg class="area" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Check-ins per day for the last ${n} days, from ${vals[0]} to ${vals[n-1]} today"><polygon class="fillA" points="0,${h} ${pts} ${w},${h}"/><polyline class="ln" points="${pts}"/>${vals.map((v,i)=>`<rect x="${(X(i)-step/2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${h}"><title>${labs[i]}: ${v} check-ins</title></rect>`).join('')}</svg>
+    <div class="ends"><span>${labs[0]}<br><b>${vals[0]}</b></span><span style="text-align:right">Today<br><b>${vals[n-1]}</b></span></div>${tbl(vals.map((v,i)=>[labs[i],v]))}`;
+}
+const hbars=rows=>{const mx=Math.max(...rows.map(r=>r[1]))||1;return rows.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join('')};
+function seg(parts){
+  const tot=parts.reduce((s,p)=>s+p[1],0)||1;
+  return `<div class="segbar" role="img" aria-label="${parts.map(p=>`${p[0]}: ${p[1]}`).join(', ')}">${parts.filter(p=>p[1]).map(([n,v,c])=>`<div class="${c}" style="flex:${v}" title="${n}: ${v}">${v/tot>.12?v:''}</div>`).join('')}</div>
+    <ul class="legend">${parts.map(([n,v,c])=>`<li><i class="${c}"></i>${n}<b>${v}</b></li>`).join('')}</ul>`;
+}
+
+/* ---------- dashboard ---------- */
+function roi(){
+  const rr=members.filter(m=>m.rr),lj=leads.filter(l=>l.stage=='Joined');
+  const stop=members.filter(m=>!m.archived&&left(m)<0&&left(m)>=-30&&m.device!='on').length;
+  const items=[
+    ['Renewals after a WhatsApp reminder',rr.length,rr.reduce((s,m)=>s+m.total,0)],
+    ['Website enquiries who joined',lj.length,lj.reduce((s,l)=>s+l.value,0)],
+    ['Dues collected',null,duesBase+duesSession],
+    ['Expired members stopped at the door',stop,stop*1000,stop?'a month in free workouts stopped':'Turn on auto-block below'],
+  ];
+  return {items,total:items.reduce((s,i)=>s+i[2],0)};
+}
+function dash(){
+  const v=$('#v-dash');
+  if(role!='owner'){v.innerHTML=`<div class="card" style="margin-top:14px"><h2>Owner only</h2><p>Front desk staff can't see collections, reports, offers, discounts or the change history. The owner signs in with their own account to see it.</p><a class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none" href="#desk">Go to front desk</a></div>`;return}
+  const act=members.filter(m=>st(m)=='Active');
+  const exp=members.filter(m=>!m.archived&&left(m)<0&&left(m)>=-30).sort((a,b)=>b.end-a.end);
+  const canEnter=exp.filter(m=>m.device=='on');
+  const due=act.filter(m=>left(m)<=7).sort((a,b)=>a.end-b.end);
+  const qt=act.filter(quiet).sort((a,b)=>a.lastVisit-b.lastVisit);
+  const wb=members.filter(m=>!m.archived&&left(m)<-30&&left(m)>=-90).sort((a,b)=>b.end-a.end);
+  const duesM=members.filter(m=>!m.archived&&bal(m)>0),duesSum=duesM.reduce((s,m)=>s+bal(m),0);
+  const disc=members.filter(m=>m.disc>0);
+  const R=roi(),toRemind=due.filter(m=>!m.reminded);
+  const rev=revVals.map((v,i)=>[addMonths(T0,i-5).toLocaleDateString('en-IN',{month:'short'}),v+(i==5?sessionPay:0)]);
+  const coll=rev[5][1],renewed=members.filter(m=>m.renewed).length,ended=renewed+exp.length,rate=ended?renewed/ended:0;
+  const peak=hours.reduce((b,h,i)=>h[1]>hours[b][1]?i:b,0);
+  const ck=[...last14,checkins],ckL=ck.map((_,i)=>fmt(D(i-ck.length+1)));
+  const fun=['Enquired','Called','Came for trial','Joined'].map((s,i)=>[s,FBASE[i]+leads.filter(l=>i==0||(l.stage!='Lost'&&STAGES.indexOf(l.stage)>=i)).length]);
+  const mix=plans.map(p=>[p.name,act.filter(m=>m.plan==p.id).length]).sort((a,b)=>b[1]-a[1]);
+  const kpi=(k,b,s)=>k?`<button class="kpi" data-act="filter" data-k="${k}"><b>${b}</b><span>${s}</span></button>`:`<div class="kpi"><b>${b}</b><span>${s}</span></div>`;
+  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const quietLeft=qt.filter(m=>!m.called),wbLeft=wb.filter(m=>!m.winSent),newLeads=leads.filter(l=>l.stage=='New');
+  const todo=[
+    [toRemind.length,'renewals to remind','Plans ending this week. Not reminded yet.','Everyone due is reminded',`<button class="wa-b" data-act="remindAll">Send reminders</button>`],
+    [canEnter.length,'expired members can still enter','Their fingerprints still open the door.','No expired member can get in',`<button class="btn" data-act="auto">Turn on auto-block</button>`],
+    [duesM.length,`members owe ${rupee(duesSum)}`,'Collect when they next come in.','No dues pending',`<button class="ghost" data-act="filter" data-k="dues">See who</button>`],
+    [quietLeft.length,'members going quiet','No visit in 10+ days. A call now saves the renewal.','Everyone is turning up',`<button class="ghost" data-act="to" data-to="d-quiet">Call list</button>`],
+    [newLeads.length,'new enquiries','From the website. Call them today.','No new enquiries',`<button class="ghost" data-act="to" data-to="d-leads">Open enquiries</button>`],
+    [wbLeft.length,'members to win back','Ended 30 to 90 days ago.','Nobody to win back',`<button class="ghost" data-act="to" data-to="d-win">See list</button>`],
+  ];
+  v.innerHTML=`
+  <h2 class="hello">${greet}. Here's what needs you today.</h2>
+  <p class="note">${T0.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}. Tap a number to act on it.</p>
+  <div class="todos">${todo.map(([n,label,hint,done,btn])=>`<div class="todo${n?'':' done'}"><b>${n||'✓'}</b><div><strong>${n?label:done}</strong><span>${n?hint:'Nothing to do here.'}</span></div>${n?btn:''}</div>`).join('')}</div>
+  <div class="kpis">
+    ${kpi('active',act.length,'Active members')}${kpi('',checkins,'Check-ins today')}${kpi('',rupee(284500+sessionPay),'Collected in '+MONTH)}
+    ${kpi('dues',rupee(duesSum),`Dues pending, ${duesM.length} members`)}${kpi('e7',due.length,'Ending in 7 days')}
+  </div>
+  <section class="roi" aria-label="Money recovered" style="margin-top:14px">
+    <div><h2>${rupee(R.total)} recovered in ${MONTH}</h2><p>Money that would have walked out the door without reminders, follow-ups and auto-block.</p></div>
+    <ul>${R.items.map(([t,n,a,h])=>`<li class="${a?'':'off'}"><span>${t}${n!=null?` (${n})`:''}${h?`<br><small>${h}</small>`:''}</span><b>${rupee(a)}</b></li>`).join('')}</ul>
+  </section>
+  <div class="alert ${autoBlock?'fixed':''}">
+    <div><h2>${autoBlock?'Auto-block is on':canEnter.length?`${canEnter.length} expired members can still enter`:'No expired members on the device'}</h2>
+    <p>${autoBlock?"Fingerprints switch off the day a plan ends, and back on when the member renews. (Demo: needs the device connected.)":`That's about ${rupee(canEnter.length*1000)} a month in free workouts. Turn on auto-block and nobody has to remember to delete them.`}</p></div>
+    <div class="sw"><span>Auto-block</span><button data-act="auto" aria-pressed="${autoBlock}" aria-label="Auto-block expired members"></button></div>
+  </div>
+
+  <h2 class="sh">How the gym is doing</h2>
+  <div class="grid">
+    <div class="card"><h2>${MONTH} at a glance</h2><div class="meters">
+      ${semi(coll/TARGET,Math.round(coll/TARGET*100)+'%','Collections target',`${rupee(coll)} of ${rupee(TARGET)}`)}
+      ${semi(rate,Math.round(rate*100)+'%','Renewal rate',`${renewed} of ${ended} plans that ended renewed`)}</div></div>
+    <div class="card"><h2>Members right now</h2>
+      ${seg([['More than 7 days left',act.length-due.length,'s-ok'],['Ending in 7 days',due.length,'s-warn'],['Expired in the last 30 days',exp.length,'s-bad']])}
+      <h3 class="sub">Active members by plan</h3>${hbars(mix)}</div>
+    <div class="card"><h2>Check-ins, last 14 days</h2><p class="note">Hover or tap a day for its count.</p>${area(ck,ckL)}</div>
+    <div class="card"><h2>Collections, last 6 months</h2><p class="note">This month in red. Hover a month for its total.</p>${cols(rev,n=>'₹'+(n/100000).toFixed(2)+'L',5)}</div>
+    <div class="card"><h2>Check-ins by hour, today</h2><p class="note">Busiest hour in red. Plan trainers and offers around it.</p>${cols(hours,n=>String(n),peak)}</div>
+    <div class="card"><h2>Enquiry funnel, ${MONTH}</h2><p class="note">Website and walk-in enquiries, and how far each got.</p>${hbars(fun)}
+      <p class="note">${Math.round(fun[3][1]/fun[0][1]*100)}% of enquiries joined.</p></div>
+  </div>
+
+  <h2 class="sh">Follow up</h2>
+  <div class="grid">
+    <div class="card"><div class="hd"><div><h2>Renewals due this week</h2><p class="note">Reminder in Tamil and English on WhatsApp.</p></div>${toRemind.length>1?`<button class="wa-b" data-act="remindAll">Remind all ${toRemind.length}</button>`:''}</div>
+      <div>${due.map(m=>{const l=left(m);return person(m,`${l==0?'Ends today':l==1?'Ends tomorrow':'Ends in '+l+' days'}, ${P(m.plan).name}`,m.reminded?'<span class="tag g">Sent</span>':`<button class="wa-b" data-act="remind" data-id="${m.id}">Remind</button>`)}).join('')||empty('Nobody ends this week.')}</div></div>
+    <div class="card"><h2>Expired, still on the device</h2><p class="note">Ended in the last 30 days.</p>
+      <div>${exp.map(m=>person(m,`Plan ended ${ago(-left(m))}, ${P(m.plan).name}`,m.device=='on'?'<span class="tag">Can enter</span>':m.device=='blocked'?'<span class="tag g">Blocked</span>':'<span class="tag g">Removed</span>')).join('')||empty('No expired members.')}</div></div>
+    <div class="card" id="d-quiet"><h2>Going quiet</h2><p class="note">No visit in 10+ days. A call now saves the renewal.</p>
+      <div>${qt.map(m=>person(m,`Last visit ${ago(m.lastVisit)}, ${P(m.plan).name}`,m.called?'<span class="tag g">Called</span>':`<button class="ghost" data-act="called" data-id="${m.id}">Mark called</button>`)).join('')||empty('Everyone is turning up.')}</div></div>
+    <div class="card" id="d-win"><h2>Win back</h2><p class="note">Ended 30 to 90 days ago and didn't return.${running()[0]?` The message includes the ${esc(running()[0].name)} offer.`:''}</p>
+      <div>${wb.map(m=>person(m,`Plan ended ${ago(-left(m))}, ${P(m.plan).name}`,m.winSent?'<span class="tag g">Sent</span>':`<button class="ghost" data-act="winback" data-id="${m.id}">Send offer</button>`)).join('')||empty('Nobody to win back.')}</div></div>
+    <div class="card" id="d-leads"><h2>Website enquiries</h2><p class="note">Move each one along as you follow up.</p>
+      <div>${leads.map(l=>`<div class="row"><span class="av" aria-hidden="true">${esc(ini(l.name))}</span><div class="who"><b>${esc(l.name)}</b><span>${esc(l.goal)}, ${esc(l.time.toLowerCase())}, ${esc(l.when)}</span></div><select data-lead="${l.id}" aria-label="Stage for ${esc(l.name)}">${STAGES.map(s=>`<option${s==l.stage?' selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div></div>
+  </div>
+
+  <h2 class="sh">Offers, discounts and records</h2>
+  <div class="grid">
+    <div class="card"><div class="hd"><div><h2>Offers</h2><p class="note">Running offers show on the website and at the front desk.</p></div><button class="btn" data-act="newOffer">New offer</button></div>
+      <div>${offers.slice().sort((a,b)=>b.from-a.from).map(o=>{const ms=members.filter(m=>m.offer==o.id),s=oState(o);
+        return line(o.name,`${fmt(o.from)} to ${fmt(o.to)}. ${offerLine(o)}. ${ms.length} joined, ${rupee(ms.reduce((t,m)=>t+m.total,0))} collected, ${rupee(ms.reduce((t,m)=>t+m.list-m.total-m.disc,0))} given as discount.`,`<span class="tag ${s=='Running'?'g':s=='Ended'?'gray':''}">${s}</span>`)}).join('')}</div></div>
+    <div class="card"><h2>Discounts given at the desk</h2><p class="note">Every discount needs a reason.</p>
+      <div>${disc.map(m=>person(m,`${rupee(m.disc)} off by ${m.by}. ${m.reason}`)).join('')||empty('No discounts given.')}</div></div>
+    <div class="card"><h2>Change history</h2><p class="note">Who changed what. Nothing is ever erased.</p>
+      <div>${logs.slice(0,8).map(x=>line(x.text,`${x.who}, ${x.at}`)).join('')}</div></div>
+  </div>`;
+}
+
+/* ---------- front desk ---------- */
+function offerOpts(){
+  const pid=$('#fPlan').value,cur=$('#fOffer').value,os=running().filter(o=>covers(o,pid));
+  $('#fOffer').innerHTML='<option value="">No offer</option>'+os.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+  $('#fOffer').value=os.some(o=>o.id==cur)?cur:'';
+}
+function calc(){
+  const p=P($('#fPlan').value),off=O($('#fOffer').value),price=off?.prices[p.id]??p.price,bonus=off?.bonus[p.id]||0;
+  const disc=Math.max(0,Math.floor(+$('#fDisc').value||0)),total=Math.max(0,price-disc);
+  const pv=$('#fPaid').value,paid=pv===''?total:Math.max(0,Math.min(total,Math.floor(+pv)));
+  const m=renewId&&byId(renewId),start=m&&left(m)>=0?D(left(m)+1):T0; // early renewal starts after the current plan ends
+  return {p,off,price,bonus,disc,total,paid,bal:total-paid,start,end:addMonths(start,p.months,bonus-1)};
+}
+function sum(){
+  const c=calc();
+  $('#fSum').innerHTML=`<div><span>${c.p.name} list price</span><span>${rupee(c.p.price)}</span></div>
+    ${c.off?`<div><span>${esc(c.off.name)}</span><span>${[c.price<c.p.price?'−'+rupee(c.p.price-c.price):'',c.bonus?`+${c.bonus} days free`:''].filter(Boolean).join(', ')}</span></div>`:''}
+    ${c.disc?`<div><span>Discount</span><span>−${rupee(c.disc)}</span></div>`:''}
+    <div class="tot"><span>Total</span><span>${rupee(c.total)}</span></div>
+    <div><span>Paid now</span><span>${rupee(c.paid)}</span></div>
+    ${c.bal?`<div class="due"><span>Balance due</span><span>${rupee(c.bal)}</span></div>`:''}
+    <div><span>Valid</span><span>${fmt(c.start)} to ${fmtY(c.end)}</span></div>`;
+  $('#fReasonL').hidden=!c.disc;
+}
+function liveRows(){
+  return live.slice(0,8).map(x=>{const m=byId(x.mid),s=st(m);let tag;
+    if(s=='Active')tag='<span class="tag g">Allowed</span>';
+    else if(x.src=='device')tag=m.device=='on'?'<span class="tag">Let in, plan ended!</span>':'<span class="tag g">Stopped, plan ended</span>';
+    else tag='<span class="tag">Not allowed</span>';
+    return person(m,`${clock(x.t)}, ${x.src=='device'?'fingerprint':'marked at desk'}`,tag)}).join('');
+}
+function desk(){
+  const m=renewId&&byId(renewId);
+  $('#fTitle').textContent=m?'Renew membership':'Add member';
+  $('#fRen').innerHTML=m?`<div class="banner"><span>Renewing ${esc(m.name)}. Current plan ${left(m)<0?'ended':'ends'} ${fmt(m.end)}.</span><button class="ghost" data-act="cancelRenew">Cancel</button></div>`:'';
+  $('#fName').readOnly=$('#fPhone').readOnly=!!m;
+  $('#fBtn').textContent=m?'Renew and take payment':'Save and take payment';
+  offerOpts();sum();
+  $('#mnames').innerHTML=members.filter(x=>!x.archived).map(x=>`<option value="${esc(x.name)}">`).join('');
+  $('#live').innerHTML=liveRows();
+  $('#qDue').textContent=members.filter(x=>st(x)=='Active'&&left(x)<=7).length;
+  $('#qDues').textContent=members.filter(x=>!x.archived&&bal(x)>0).length;
+  const rm=members.filter(x=>(st(x)=='Expired'||x.archived)&&x.device=='on');
+  $('#rmNote').textContent=autoBlock?'Auto-block is on, so the device handles this.':'Until the device is connected, delete these fingerprints on the device by hand, then tick them off here.';
+  $('#rm').innerHTML=autoBlock?'':rm.map(x=>person(x,x.archived?'Archived':`Plan ended ${ago(-left(x))}`,`<button class="ghost" data-act="removed" data-id="${x.id}">Mark removed</button>`)).join('')||empty('Nothing to remove.');
+}
+function resetForm(){$('#addF').reset();renewId=null;pendingPhoto=null;$('#fAv').innerHTML='+';$('#fErr').textContent=''}
+function checkin(m){
+  live.unshift({mid:m.id,t:new Date(),src:'desk'});
+  if(st(m)=='Active'){m.lastVisit=0;checkins++;log(`Marked check-in for ${m.name}`,m.id);toast(`${m.name} checked in`)}
+  else toast(`${m.name} can't enter: ${m.archived?'archived':'plan ended '+ago(-left(m))}. Renew first.`);
+}
+
+/* ---------- members ---------- */
+function tags(m){
+  const l=left(m),b=bal(m);
+  const t=m.archived?'<span class="tag gray">Archived</span>':l<0?`<span class="tag">Ended ${fmt(m.end)}</span>`:l<=7?`<span class="tag">${l==0?'Ends today':l==1?'1 day left':l+' days left'}</span>`:`<span class="tag g">Till ${fmt(m.end)}</span>`;
+  return `<span class="tags">${t}${b>0&&!m.archived?`<span class="tag">${rupee(b)} due</span>`:''}</span>`;
+}
+const status=m=>{const l=left(m);return m.archived?['off','Archived']:l<0?['bad','Expired']:l<=7?['warn','Ending soon']:['ok','Active']};
+const URG={warn:0,bad:1,ok:2,off:3};
+const SORTS={urgent:(a,b)=>{const sa=status(a)[0];return URG[sa]-URG[status(b)[0]]||(sa=='bad'?b.end-a.end:a.end-b.end)},name:(a,b)=>a.name.localeCompare(b.name),end:(a,b)=>a.end-b.end,due:(a,b)=>bal(b)-bal(a),visit:(a,b)=>a.lastVisit-b.lastVisit};
+function mAction(m){
+  const l=left(m);
+  if(m.archived)return `<button class="ghost" data-act="open" data-id="${m.id}">View</button>`;
+  if(l<=7&&l>=0&&!m.reminded)return `<button class="wa-b" data-act="remind" data-id="${m.id}">Remind</button>`;
+  if(l<=7)return `<button class="btn" data-act="renew" data-id="${m.id}">Renew</button>`;
+  if(bal(m)>0)return `<button class="ghost" data-act="open" data-id="${m.id}">Take payment</button>`;
+  return `<button class="ghost" data-act="open" data-id="${m.id}">View</button>`;
+}
+function mrow(m){
+  const [sc,sl]=status(m),l=left(m),b=bal(m);
+  return `<tr>
+    <td class="c-m"><div class="mcell">${av(m)}<button class="who" data-act="open" data-id="${m.id}"><b>${esc(m.name)}</b><span>${esc(m.phone)}</span></button></div></td>
+    <td class="c-s" data-l="Status"><span class="st ${sc}">${sl}</span></td>
+    <td class="c-e" data-l="Plan ends">${fmt(m.end)}<small>${l<0?'ended '+ago(-l):l==0?'ends today':l==1?'1 day left':l+' days left'}</small></td>
+    <td class="c-p" data-l="Plan">${P(m.plan).name}<small>${m.offer?esc(O(m.offer).name):'No offer'}</small></td>
+    <td class="c-d" data-l="Payment">${b>0&&!m.archived?`<b class="duec">${rupee(b)} due</b><small>paid ${rupee(m.paid)} of ${rupee(m.total)}</small>`:`Paid<small>${rupee(m.total)}</small>`}</td>
+    <td class="c-v" data-l="Last visit">${ago(m.lastVisit)}${quiet(m)?'<small class="warnc">going quiet</small>':''}</td>
+    <td class="c-a">${mAction(m)}</td></tr>`;
+}
+const th=(k,label)=>`<th aria-sort="${mf.sort==k?(mf.dir>0?'ascending':'descending'):'none'}"><button data-act="sort" data-k="${k}">${label}<span aria-hidden="true">${mf.sort==k?(mf.dir>0?' ↑':' ↓'):' ↕'}</span></button></th>`;
+function membersView(){
+  const v=$('#v-members');
+  if(!v.dataset.b){
+    v.dataset.b=1;
+    v.innerHTML=`<div class="hd" style="margin-top:18px;align-items:center"><h2 class="hello" style="margin:0">Members</h2><a class="btn" href="#desk" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none">Add member</a></div>
+      <div class="tools" style="margin-top:12px"><input class="search" id="mq" type="search" placeholder="Search by name or phone" aria-label="Search members">
+      <div class="chips" id="chips" role="group" aria-label="Show"></div>
+      <div class="selrow"><select id="mplan" aria-label="Plan"><option value="">All plans</option>${plans.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select><select id="moff" aria-label="Offer"></select></div></div>
+      <div class="card tcard"><p class="note" id="mcount" style="margin:0 0 6px"></p><div id="mlist"></div></div>`;
+    $('#mq').addEventListener('input',e=>{mf.q=e.target.value;mlist()});
+    $('#mplan').addEventListener('change',e=>{mf.plan=e.target.value;mlist()});
+    $('#moff').addEventListener('change',e=>{mf.offer=e.target.value;mlist()});
+  }
+  $('#moff').innerHTML=`<option value="">Any offer</option><option value="none">No offer</option>${offers.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}`;
+  $('#moff').value=mf.offer;$('#mplan').value=mf.plan;$('#mq').value=mf.q;
+  mlist();
+}
+function mlist(){
+  mf.sort??='urgent';mf.dir??=1;
+  $('#chips').innerHTML=FILTERS.map(([k,l,fn])=>`<button data-act="chip" data-k="${k}" aria-pressed="${mf.f==k}">${l} <b>${members.filter(fn).length}</b></button>`).join('');
+  const fn=FILTERS.find(f=>f[0]==mf.f)[2],q=mf.q.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  const list=members.filter(fn).filter(m=>(!q||m.name.toLowerCase().includes(q)||(qd&&m.phone.replace(/\D/g,'').includes(qd)))&&(!mf.plan||m.plan==mf.plan)&&(!mf.offer||(mf.offer=='none'?!m.offer:m.offer==mf.offer))).sort((a,b)=>SORTS[mf.sort](a,b)*mf.dir);
+  const label=FILTERS.find(f=>f[0]==mf.f)[1];
+  $('#mcount').textContent=`Showing ${list.length} member${list.length==1?'':'s'}${mf.f=='all'?'':`: ${label.toLowerCase()}`}${mf.sort=='urgent'?', most urgent first':''}. Tap a name for details and history.`;
+  $('#mlist').innerHTML=list.length?`<table class="mtable"><thead><tr>${th('name','Member')}<th>Status</th>${th('end','Plan ends')}<th>Plan</th>${th('due','Payment')}${th('visit','Last visit')}<th><span class="sr">Action</span></th></tr></thead><tbody>${list.map(mrow).join('')}</tbody></table>`
+    :`<p>No members match. <button class="ghost" data-act="clearF">Clear filters</button></p>`;
+}
+
+/* ---------- modal ---------- */
+let opener=null,queue=[],qi=0,qKind='',sentN=0;
+function openModal(html){if(!$('#modal').classList.contains('on'))opener=document.activeElement;$('#mBody').innerHTML=html;$('#modal').classList.add('on');$('#mBody').querySelector('button,input,select')?.focus()}
+function closeModal(){$('#modal').classList.remove('on');queue=[];render();opener?.isConnected&&opener.focus()}
+function sheet(id){
+  const m=byId(id),p=P(m.plan),o=O(m.offer),l=left(m),b=bal(m),s=st(m),hist=logs.filter(x=>x.mid==m.id);
+  openModal(`<div class="row" style="border:0">${av(m)}<div class="who"><b style="font:700 28px 'Barlow Condensed',sans-serif">${esc(m.name)}</b><span>${esc(m.phone)}, member GC-${m.id}</span></div>${tags(m)}</div>
+    <div class="facts">
+      <div><span>Plan</span>${p.name}</div>
+      <div><span>${s=='Expired'?'Ended':'Ends'}</span>${fmtY(m.end)} (${l<0?ago(-l):l==0?'today':l==1?'1 day left':l+' days left'})</div>
+      <div><span>Paid</span>${rupee(m.paid)} of ${rupee(m.total)}</div>
+      <div><span>Balance due</span>${b>0?rupee(b):'None'}</div>
+      <div><span>Offer</span>${o?esc(o.name):'None'}</div>
+      <div><span>Discount</span>${m.disc?`${rupee(m.disc)} by ${esc(m.by)}: ${esc(m.reason)}`:'None'}</div>
+      <div><span>Last visit</span>${ago(m.lastVisit)}</div>
+      <div><span>Fingerprint</span>${DEVICE[m.device]}</div>
+      <div><span>Referred by</span>${esc(m.ref)||'None'}</div>
+    </div>
+    ${m.archived?'':`<div class="acts">
+      <button class="btn" data-act="renew" data-id="${m.id}">Renew</button>
+      ${s=='Expired'||l<=30?`<button class="wa-b" data-act="remind" data-id="${m.id}">Remind on WhatsApp</button>`:''}
+      <button class="ghost" data-act="checkin" data-id="${m.id}">Mark check-in</button></div>
+      ${b>0?`<div class="inline"><input id="payAmt" type="number" min="1" max="${b}" value="${b}" inputmode="numeric" aria-label="Amount"><select id="payMode" aria-label="Paid by"><option>UPI</option><option>Cash</option><option>Card</option></select><button class="btn" data-act="pay" data-id="${m.id}">Record payment</button></div>`:''}`}
+    <p class="err" id="shErr" role="alert"></p>
+    <h3 class="sub">History</h3><div>${hist.map(x=>line(x.text,`${x.who}, ${x.at}`)).join('')||empty('No changes recorded yet.')}</div>
+    <div class="acts" style="margin-top:14px">
+      ${m.archived?'':role=='owner'?`<button class="ghost" data-act="archiveAsk">Archive member</button>`:'<button class="ghost" disabled>Archive (owner only)</button>'}
+      <button class="ghost" data-act="close">Close</button></div>
+    <div id="arch" hidden><label style="display:grid;gap:4px;font-weight:600;margin-top:10px">Reason for archiving<input id="archR"></label><p class="note">They leave the members list. Payments and history are kept.</p><div class="acts"><button class="btn" data-act="archive" data-id="${m.id}">Archive ${esc(m.name)}</button></div></div>`);
+}
+function msg(m,kind){
+  const f=m.name.split(' ')[0],p=P(m.plan),o=running()[0];
+  if(kind=='winback')return `வணக்கம் ${f}! உங்களை மீண்டும் Gymcity 2.0-இல் காண ஆவலாக உள்ளோம்.\nHi ${f}, we miss you at Gymcity 2.0.${o?` ${o.name} offer: ${offerLine(o)}, till ${fmt(o.to)}.`:''} Come for a free session this week and pick up where you left off.`;
+  return left(m)<0
+    ?`வணக்கம் ${f}! உங்கள் Gymcity 2.0 membership ${fmt(m.end)} அன்று முடிந்தது. இன்றே புதுப்பிக்கவும்.\nHi ${f}, your ${p.name} plan at Gymcity 2.0 ended on ${fmt(m.end)}. Renew at the front desk or pay by UPI to get back in.`
+    :`வணக்கம் ${f}! உங்கள் Gymcity 2.0 membership ${fmt(m.end)} அன்று முடிகிறது. இன்றே புதுப்பிக்கவும்.\nHi ${f}, your ${p.name} plan at Gymcity 2.0 ends on ${fmt(m.end)}. Renew at the front desk or pay by UPI to keep your streak going.`;
+}
+function startQueue(list,kind){queue=list;qi=0;qKind=kind;sentN=0;showQ()}
+function showQ(){
+  const m=queue[qi];
+  if(!m){const n=sentN;closeModal();toast(n?`${n} message${n>1?'s':''} sent on WhatsApp (demo)`:'No messages sent');return}
+  const many=queue.length>1;
+  openModal(`<div class="hd"><h2>${qKind=='winback'?'Come-back message':'Renewal reminder'}</h2>${many?`<span class="note">${qi+1} of ${queue.length}</span>`:''}</div>
+    <p class="note">To ${esc(m.name)}, ${esc(m.phone)}</p><div class="bubble">${esc(msg(m,qKind))}</div>
+    <div class="acts"><button class="wa-b" data-act="qSend">Send on WhatsApp</button>${many?'<button class="ghost" data-act="qSkip">Skip</button>':''}<button class="ghost" data-act="close">${many?'Stop':'Cancel'}</button></div>
+    <p class="note">In the real app this opens WhatsApp with the message filled in. You tap send there, come back, and the next one is ready.</p>`);
+}
+function receipt(m,amt,mode,note){
+  const p=P(m.plan),o=O(m.offer),b=bal(m),no=`GC-${m.id}-${++rcpt}`;
+  const text=`Gymcity 2.0 receipt ${no}\n${m.name}\n${p.name} plan${o?` (${o.name})`:''}, valid till ${fmtY(m.end)}\nPaid ${rupee(amt)} by ${mode} on ${fmtY(new Date())}${b?`\nBalance due ${rupee(b)}`:''}\nநன்றி! Thank you for training with us.`;
+  openModal(`<h2>Saved</h2>${note?`<p class="note">${esc(note)}</p>`:''}<div class="bubble">${esc(text)}</div><div class="acts"><button class="wa-b" data-act="sendReceipt" data-id="${m.id}">Send receipt on WhatsApp</button><button class="ghost" data-act="close">Done</button></div>`);
+}
+function offerForm(){
+  openModal(`<h2>New offer</h2><form class="f" id="offF" novalidate style="margin-top:10px">
+    <label>Offer name<input name="name" placeholder="For example: Pongal 2027"></label>
+    <div class="two"><label>Starts<input type="date" name="from"></label><label>Ends<input type="date" name="to"></label></div>
+    <p class="note">Leave a plan blank to leave it out of the offer.</p>
+    ${plans.map(p=>`<fieldset><legend>${p.name}, list ${rupee(p.price)}</legend><div class="two"><label>Offer price ₹<input type="number" name="p_${p.id}" min="1" max="${p.price-1}" inputmode="numeric"></label><label>Extra days free<input type="number" name="b_${p.id}" min="1" max="90" inputmode="numeric"></label></div></fieldset>`).join('')}
+    <p class="err" id="offErr" role="alert"></p>
+    <div class="acts"><button class="btn">Save offer</button><button type="button" class="ghost" data-act="close">Cancel</button></div></form>`);
+}
+
+/* ---------- website ---------- */
+function site(){
+  const o=running()[0];
+  $('#offerbar').hidden=!o;
+  if(o)$('#offerbar').innerHTML=`<div><b>${esc(o.name)} offer, ${days(o.to)} days left</b><span>${esc(offerLine(o))}. Ends ${fmt(o.to)}.</span></div><button class="dark" data-act="enquire">Claim it with a free trial</button>`;
+  $('#liveTxt').textContent=`${checkins} people trained here today`;
+  $('#plans').innerHTML=plans.map(p=>{const op=o?.prices[p.id],b=o?.bonus[p.id],price=op??p.price;
+    return `<div class="plan${p.id=='h'?' best':''}"><span class="note">${p.id=='h'?'Most popular':p.months+(p.months>1?' months':' month')}</span><h3>${p.name}</h3><b>${op!=null?`<s>${rupee(p.price)}</s> `:''}${rupee(price)}</b><span class="note">${rupee(Math.round(price/p.months))} a month${b?`, plus ${b} days free`:''}</span><button class="${p.id=='h'?'btn':'ghost'}" data-act="enquire">Book a free trial</button></div>`}).join('');
+  $('#fac').innerHTML=['Cardio zone','Strength and free weights','Personal training','Diet guidance','Fingerprint entry','Separate timings on request'].map(f=>`<div>${f}</div>`).join('');
+  $('#times').innerHTML=[['Monday to Saturday','5:00 am to 10:00 pm'],['Sunday','6:00 am to 12:00 pm']].map(([a,b])=>`<div class="row"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+
+/* ---------- routing + events ---------- */
+// demo only: the real app signs in through Supabase Auth, and the database enforces each role
+const USERS={owner:{pass:'owner@123',role:'owner'},kumar:{pass:'desk@123',role:'staff'}};
+try{role=sessionStorage.getItem('gc-role')}catch(e){}
+const views=['website','login','dash','desk','members'],APP=['dash','desk','members'];
+const home=()=>role=='owner'?'dash':'desk';
+function render(){({dash,desk,members:membersView,website:site,login:()=>{}})[cur]()}
+function route(){
+  const h=views.includes(location.hash.slice(1))?location.hash.slice(1):'website';
+  if(APP.includes(h)&&!role)return location.replace('#login');
+  if(h=='login'&&role)return location.replace('#'+home());
+  cur=h;
+  views.forEach(x=>$('#v-'+x).classList.toggle('on',x==cur));
+  $('#appNav').hidden=$('#who').hidden=$('#signout').hidden=!role;
+  $('#siteNav').hidden=cur!='website';
+  $('[data-owner]').hidden=role!='owner';
+  $('#who').textContent=role?NAMES[role]:'';
+  const si=$('#signin');si.hidden=cur=='login'||(!!role&&cur!='website');
+  si.textContent=role?'Open app':'Staff sign in';si.href=role?'#'+home():'#login';
+  document.querySelectorAll('#appNav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+cur));
+  document.body.classList.toggle('site',cur=='website');
+  render();window.scrollTo(0,0);
+  if(cur=='login')$('#uName').focus();
+}
+const go=h=>location.hash=='#'+h?route():location.hash=h;
+
+const acts={
+  fill:(id,b)=>{$('#uName').value=b.dataset.u;$('#uPass').value=b.dataset.p;$('#uErr').textContent='';$('#loginF .btn').focus()},
+  signout:()=>{log('Signed out');role=null;try{sessionStorage.removeItem('gc-role')}catch(e){}resetForm();go('website');toast('Signed out')},
+  open:id=>sheet(id),
+  close:()=>closeModal(),
+  auto:()=>{autoBlock=!autoBlock;let n=0;members.forEach(m=>{if(st(m)=='Expired'||m.archived){if(autoBlock&&m.device=='on'){m.device='blocked';n++}else if(!autoBlock&&m.device=='blocked')m.device='on'}});
+    log(autoBlock?`Turned on auto-block (${n} fingerprints switched off)`:'Turned off auto-block');render();toast(autoBlock?`${n} fingerprints switched off on the device`:'Auto-block turned off')},
+  filter:(id,b)=>{mf={f:b.dataset.k,q:'',plan:'',offer:''};go('members')},
+  chip:(id,b)=>{mf.f=b.dataset.k;mlist()},
+  clearF:()=>{mf={f:'all',q:'',plan:'',offer:''};membersView()},
+  remind:id=>startQueue([byId(id)],'renew'),
+  remindAll:()=>startQueue(members.filter(m=>st(m)=='Active'&&left(m)<=7&&!m.reminded).sort((a,b)=>a.end-b.end),'renew'),
+  winback:id=>startQueue([byId(id)],'winback'),
+  qSend:()=>{const m=queue[qi];qKind=='winback'?m.winSent=true:m.reminded=true;log(`Sent ${qKind=='winback'?'come-back message':'renewal reminder'} to ${m.name} on WhatsApp`,m.id);sentN++;qi++;showQ()},
+  qSkip:()=>{qi++;showQ()},
+  called:id=>{const m=byId(id);m.called=true;log(`Called ${m.name} (going quiet)`,m.id);render();toast('Follow-up logged')},
+  renew:id=>{const m=byId(id);resetForm();renewId=id;$('#fName').value=m.name;$('#fPhone').value=m.phone;$('#fPlan').value=m.plan;$('#fRef').value=m.ref;$('#fAv').innerHTML=m.photo?`<img src="${esc(m.photo)}" alt="">`:esc(ini(m.name));$('#modal').classList.remove('on');go('desk')},
+  cancelRenew:()=>{resetForm();desk()},
+  checkin:id=>{checkin(byId(id));closeModal()},
+  ci:()=>{const q=$('#ciQ').value.trim(),qd=q.replace(/\D/g,''),m=members.find(x=>x.name.toLowerCase()==q.toLowerCase()||(qd.length>=10&&x.phone.replace(/\D/g,'')==phone10(q)));
+    if(!m){$('#ciErr').textContent='No member with that name or phone. Pick a name from the list.';return}$('#ciErr').textContent='';$('#ciQ').value='';checkin(m);render()},
+  pay:id=>{const m=byId(id),amt=Math.floor(+$('#payAmt').value),mode=$('#payMode').value;
+    if(!(amt>=1&&amt<=bal(m))){$('#shErr').textContent=`Enter an amount from ₹1 to ${rupee(bal(m))}.`;return}
+    m.paid+=amt;duesSession+=amt;sessionPay+=amt;log(`Recorded ${rupee(amt)} by ${mode} from ${m.name}`,m.id);receipt(m,amt,mode,bal(m)?`Balance now ${rupee(bal(m))}.`:'Fully paid.')},
+  archiveAsk:()=>{$('#arch').hidden=false;$('#archR').focus()},
+  archive:id=>{const m=byId(id),r=$('#archR').value.trim();if(!r){$('#shErr').textContent='Add a reason for archiving.';$('#archR').focus();return}
+    m.archived=true;log(`Archived ${m.name}. Reason: ${r}`,m.id);closeModal();toast(`${m.name} archived. History kept.`)},
+  removed:id=>{const m=byId(id);m.device='removed';log(`Removed ${m.name}'s fingerprint from the device`,m.id);render();toast('Ticked off')},
+  sendReceipt:id=>{const m=byId(id);log(`Sent receipt to ${m.name} on WhatsApp`,m.id);closeModal();toast('Receipt sent on WhatsApp (demo)')},
+  newOffer:()=>offerForm(),
+  sort:(id,b)=>{const k=b.dataset.k;mf.dir=mf.sort==k?-mf.dir:1;mf.sort=k;mlist()},
+  qAdd:()=>{if(!renewId)resetForm();$('#addF').scrollIntoView({block:'center'});$('#fName').focus({preventScroll:true})},
+  qCheck:()=>{$('#ciQ').scrollIntoView({block:'center'});$('#ciQ').focus({preventScroll:true})},
+  goal:(id,b)=>{$('#lGoal').value=b.dataset.g;acts.enquire()},
+  to:(id,b)=>$('#'+b.dataset.to).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),
+  theme:()=>{const t=isDark()?'light':'dark';try{localStorage.setItem('gc-theme',t)}catch(e){}document.documentElement.dataset.theme=t;themeLabel()},
+  enquire:()=>{$('#enquire').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('#lName').focus({preventScroll:true})},
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)acts[b.dataset.act]?.(+b.dataset.id,b,e)});
+$('#modal').addEventListener('click',e=>{if(e.target.id=='modal')closeModal()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#modal').classList.contains('on'))closeModal()});
+document.addEventListener('change',e=>{
+  const s=e.target.closest('[data-lead]');
+  if(s){const l=leads.find(x=>x.id==+s.dataset.lead);l.stage=s.value;l.value=s.value=='Joined'?1000:0;log(`Moved enquiry ${l.name} to ${l.stage}`);render();toast(l.stage=='Joined'?`${l.name} joined. Add them at the front desk.`:`${l.name}: ${l.stage}`)}
+});
+$('#fPlan').addEventListener('change',()=>{offerOpts();sum()});
+['#fOffer','#fDisc','#fPaid'].forEach(s=>$(s).addEventListener('input',sum));
+$('#fPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=URL.createObjectURL(f);$('#fAv').innerHTML=`<img src="${pendingPhoto}" alt="">`});
+$('#addF').addEventListener('submit',e=>{
+  e.preventDefault();const c=calc(),err=$('#fErr'),name=$('#fName').value.trim(),ph=phone10($('#fPhone').value),reason=$('#fReason').value.trim(),mode=$('#fPay').value;
+  if(!renewId&&!name)return err.textContent='Enter the member\'s name.';
+  if(!renewId&&!/^[6-9]\d{9}$/.test(ph))return err.textContent='Enter a 10-digit mobile number.';
+  if(c.disc>=c.price)return err.textContent=`Discount must be less than ${rupee(c.price)}.`;
+  if(c.disc&&!reason){$('#fReason').focus();return err.textContent='Add a reason for the discount.'}
+  err.textContent='';
+  const who=NAMES[role],fields={plan:c.p.id,offer:c.off?.id||null,list:c.p.price,total:c.total,disc:c.disc,reason,by:who,paid:c.paid,start:c.start,end:c.end};
+  let m,note;
+  if(renewId){
+    m=byId(renewId);const was=m.device;Object.assign(m,fields);
+    if(m.reminded)m.rr=true;m.reminded=false;m.renewed=true;
+    m.device=was=='blocked'?'on':was=='removed'?'pending':was;
+    note=was=='blocked'?'Fingerprint switched back on at the device.':was=='removed'?'Ask them to scan their finger on the device again.':'';
+    log(`Renewed ${m.name}: ${c.p.name}${c.off?', '+c.off.name:''}, ${rupee(c.total)}`,m.id);
+  }else{
+    m={id:++seq,name,phone:fmtPh(ph),lastVisit:0,device:'pending',archived:false,ref:$('#fRef').value.trim(),reminded:false,winSent:false,rr:false,called:false,photo:pendingPhoto,...fields};
+    members.unshift(m);note='Ask them to scan their finger on the device now.';
+    log(`Added ${m.name}: ${c.p.name}${c.off?', '+c.off.name:''}, ${rupee(c.total)}`,m.id);
+  }
+  if(c.disc)log(`Gave ${rupee(c.disc)} off to ${m.name}. Reason: ${reason}`,m.id);
+  if(c.paid){sessionPay+=c.paid;log(`Recorded ${rupee(c.paid)} by ${mode} from ${m.name}`,m.id)}
+  resetForm();desk();receipt(m,c.paid,mode,note);
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!='offF')return;e.preventDefault();
+  const f=new FormData(e.target),err=$('#offErr'),name=f.get('name').trim(),from=f.get('from'),to=f.get('to');
+  if(!name)return err.textContent='Give the offer a name.';
+  if(!from||!to)return err.textContent='Pick a start and end date.';
+  const o={id:'o'+Date.now(),name,from:new Date(from+'T00:00'),to:new Date(to+'T00:00'),prices:{},bonus:{}};
+  if(o.to<o.from)return err.textContent='The end date must be after the start date.';
+  for(const p of plans){const pr=f.get('p_'+p.id),bd=f.get('b_'+p.id);
+    if(pr){if(!(+pr>=1&&+pr<p.price))return err.textContent=`${p.name} offer price must be below ${rupee(p.price)}.`;o.prices[p.id]=Math.floor(+pr)}
+    if(bd){if(!(+bd>=1&&+bd<=90))return err.textContent=`${p.name} extra days must be 1 to 90.`;o.bonus[p.id]=Math.floor(+bd)}}
+  if(!plans.some(p=>covers(o,p.id)))return err.textContent='Set an offer price or extra days for at least one plan.';
+  offers.push(o);log(`Created offer ${name}`);closeModal();toast(`${name} saved. It shows on the website from ${fmt(o.from)}.`);
+});
+$('#loginF').addEventListener('submit',e=>{
+  e.preventDefault();const a=USERS[$('#uName').value.trim().toLowerCase()];
+  if(!a||a.pass!==$('#uPass').value){$('#uErr').textContent='Wrong username or password.';$('#uPass').value='';return}
+  $('#uErr').textContent='';e.target.reset();role=a.role;try{sessionStorage.setItem('gc-role',role)}catch(e){}
+  log('Signed in');go(home());toast(`Signed in as ${NAMES[role]}`);
+});
+$('#leadF').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#lName').value.trim(),ph=phone10($('#lPh').value),msgEl=$('#leadMsg');
+  if(!n)return msgEl.textContent='Enter your name.';
+  if(!/^[6-9]\d{9}$/.test(ph))return msgEl.textContent='Enter a 10-digit mobile number so we can call you.';
+  leads.unshift({id:Date.now(),name:n,goal:$('#lGoal').value,time:$('#lTime').value,when:'Just now',stage:'New',value:0});
+  e.target.reset();msgEl.textContent="Booked. We'll call you today to fix a time. (Demo: sign in as the owner to see this enquiry arrive.)";toast('New enquiry sent to the dashboard');
+});
+
+$('#fPlan').innerHTML=plans.map(p=>`<option value="${p.id}">${p.name}, ${rupee(p.price)}</option>`).join('');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const themeLabel=()=>{const d=isDark(),b=$('#themeB');b.textContent=d?'☀ Light':'☾ Dark';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+themeLabel();
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
